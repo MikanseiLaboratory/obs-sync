@@ -58,16 +58,16 @@ export function DonationModal({ isOpen, onClose }: DonationModalProps) {
             {isOpening ? (
               <>
                 <span className="spinner"></span>
-                開いています...
+                ブラウザを開いています...
               </>
             ) : (
               <>
-                💜 Twitchでサポートする
+                💜 Twitchのサポートページを開く
               </>
             )}
           </button>
           <button onClick={onClose} className="btn-close-modal">
-            後で
+            閉じる
           </button>
         </div>
       </div>

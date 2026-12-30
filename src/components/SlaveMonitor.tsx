@@ -1,15 +1,19 @@
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { useNetworkStatus } from "../hooks/useNetworkStatus";
+import type { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { ConnectionState } from "../types/network";
 import { parseErrorMessage } from "../utils/errorMessages";
 
-export const SlaveMonitor = () => {
+interface SlaveMonitorProps {
+  networkStatus: ReturnType<typeof useNetworkStatus>;
+}
+
+export const SlaveMonitor = ({ networkStatus }: SlaveMonitorProps) => {
   const [host, setHost] = useState("192.168.1.100");
   const [port, setPort] = useState(8080);
   const [isConnecting, setIsConnecting] = useState(false);
   const [isDisconnecting, setIsDisconnecting] = useState(false);
-  const { status, reconnectionStatus, performanceMetrics, connectToMaster, disconnectFromMaster } = useNetworkStatus();
+  const { status, reconnectionStatus, performanceMetrics, connectToMaster, disconnectFromMaster } = networkStatus;
 
   const handleConnect = async () => {
     setIsConnecting(true);
@@ -62,7 +66,7 @@ export const SlaveMonitor = () => {
             placeholder="192.168.1.100"
           />
           <span className="input-hint">
-            MasterサーバーのIPアドレスを入力してください
+            Master画面の「接続URL」に表示されるIPアドレス
           </span>
         </div>
 
@@ -82,7 +86,7 @@ export const SlaveMonitor = () => {
             placeholder="8080"
           />
           <span className="input-hint">
-            Masterサーバーのポート番号（通常は8080）
+            Master側で設定したポート番号（デフォルト: 8080）
           </span>
         </div>
 
@@ -119,7 +123,7 @@ export const SlaveMonitor = () => {
               ) : (
                 <>
                   <span>🔌</span>
-                  切断
+                  Masterから切断
                 </>
               )}
             </button>
@@ -131,7 +135,7 @@ export const SlaveMonitor = () => {
         <div className="status-panel status-panel-success">
           <div className="status-panel-header">
             <span className="status-icon">✅</span>
-            <h4>Masterに接続中</h4>
+            <h4>Masterに接続済み</h4>
           </div>
           <div className="status-panel-content">
             <div className="status-item">
@@ -162,7 +166,7 @@ export const SlaveMonitor = () => {
 
           <div className="sync-info">
             <p className="sync-info-text">
-              💡 Masterからの変更を受信して、自動的にローカルOBSに適用しています
+              💡 Masterでの変更を受信すると、このPCのOBSに自動で反映されます
             </p>
           </div>
           <div className="resync-action">
@@ -181,7 +185,7 @@ export const SlaveMonitor = () => {
         <div className="status-panel status-panel-warning">
           <div className="status-panel-header">
             <span className="status-icon">🔄</span>
-            <h4>再接続中</h4>
+            <h4>Masterへ再接続中...</h4>
           </div>
           <div className="status-panel-content">
             <div className="status-item">
@@ -192,7 +196,7 @@ export const SlaveMonitor = () => {
             </div>
             {reconnectionStatus.lastError && (
               <div className="status-item">
-                <span className="status-label">エラー:</span>
+                <span className="status-label">直前のエラー:</span>
                 <span className="status-value status-value-error">
                   {reconnectionStatus.lastError}
                 </span>
@@ -200,7 +204,7 @@ export const SlaveMonitor = () => {
             )}
             <div className="reconnection-info">
               <p className="reconnection-info-text">
-                ⚠️ Masterサーバーへの接続が切断されました。自動的に再接続を試みています...
+                ⚠️ Masterサーバーとの接続が切れました。自動で再接続を試みています。
               </p>
             </div>
           </div>
@@ -213,10 +217,10 @@ export const SlaveMonitor = () => {
             <span className="status-icon">
               <span className="spinner"></span>
             </span>
-            <h4>接続中...</h4>
+            <h4>Masterに接続中...</h4>
           </div>
           <div className="status-panel-content">
-            <p>Masterサーバーへの接続を確立しています...</p>
+            <p>{host}:{port} のMasterサーバーに接続しています...</p>
           </div>
         </div>
       )}

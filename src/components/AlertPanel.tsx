@@ -37,7 +37,7 @@ export const AlertPanel = ({ alerts, onClearAlert, onClearAllAlerts }: AlertPane
       <div className="alert-panel empty">
         <div className="empty-icon">✅</div>
         <p>アラートはありません</p>
-        <p className="empty-subtitle">すべての同期が正常に動作しています</p>
+        <p className="empty-subtitle">同期ズレや適用エラーが検出されると、ここに表示されます</p>
       </div>
     );
   }
@@ -46,7 +46,7 @@ export const AlertPanel = ({ alerts, onClearAlert, onClearAllAlerts }: AlertPane
     <div className="alert-panel">
       <div className="alert-panel-header">
         <div className="header-title-section">
-          <h3>非同期アラート</h3>
+          <h3>同期アラート</h3>
           <div className="alert-stats">
             <span className={`stat-badge stat-warning ${filterSeverity === "warning" ? "active" : ""}`}>
               ⚠️ {warningCount}
@@ -81,9 +81,9 @@ export const AlertPanel = ({ alerts, onClearAlert, onClearAllAlerts }: AlertPane
             <button
               className="btn-clear-all"
               onClick={onClearAllAlerts}
-              title="すべてのアラートをクリア"
+              title={`フィルターに関係なく、全${alerts.length}件のアラートを消去します`}
             >
-              すべてクリア
+              全{alerts.length}件をクリア
             </button>
           )}
         </div>
@@ -122,7 +122,7 @@ export const AlertPanel = ({ alerts, onClearAlert, onClearAllAlerts }: AlertPane
                     <button
                       className="alert-close"
                       onClick={() => onClearAlert(alert.id)}
-                      title="このアラートを削除"
+                      title="このアラートを消去"
                     >
                       ×
                     </button>

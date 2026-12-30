@@ -30,7 +30,7 @@ export const SyncTargetSelector = () => {
       type: SyncTargetType.Source,
       icon: "📦",
       title: "ソース",
-      description: "画像、テキストなどのソース要素",
+      description: "ソースの追加・削除・表示切替・配置・フィルター・画像",
     },
     {
       type: SyncTargetType.Preview,
@@ -49,9 +49,11 @@ export const SyncTargetSelector = () => {
   return (
     <div className="sync-target-selector">
       <p className="selector-description">
-        同期する対象を選択してください。選択した要素の変更がリアルタイムで同期されます。
+        MasterからSlaveへリアルタイム配信する変更の種類を選びます。
         <br />
-        <span className="selector-note">※ Masterモードでサーバー起動中でもリアルタイムで変更可能です</span>
+        <span className="selector-note">
+          ※ Masterサーバー稼働中にのみ反映されます（SlaveモードではMaster側の設定に従います）
+        </span>
       </p>
       
       <div className="target-grid">
@@ -80,7 +82,7 @@ export const SyncTargetSelector = () => {
         <span className="info-icon">💡</span>
         <span>
           {selectedTargets.length === 0
-            ? "少なくとも1つの対象を選択してください"
+            ? "同期対象が未選択のため、変更は配信されません（1つ以上選択してください）"
             : `${selectedTargets.length}個の対象が選択されています`}
         </span>
       </div>

@@ -18,6 +18,7 @@ import { SplashScreen } from "./components/SplashScreen";
 import { VersionInfo } from "./components/VersionInfo";
 import { DonationModal } from "./components/DonationModal";
 import { AppMode } from "./types/sync";
+import { ConnectionState } from "./types/network";
 
 function App() {
   const [showSplash, setShowSplash] = useState(true);
@@ -130,6 +131,28 @@ function App() {
     }
   };
 
+  const isNetworkActive =
+    networkStatus.status.state === ConnectionState.Connected ||
+    networkStatus.status.state === ConnectionState.Connecting ||
+    Boolean(networkStatus.reconnectionStatus?.isReconnecting);
+
+  const getResetModeLabel = () => {
+    if (obsStatus.connected && isNetworkActive) {
+      return appMode === AppMode.Master
+        ? "← サーバー停止・OBS切断してモードを変更"
+        : "← Master・OBSから切断してモードを変更";
+    }
+    if (isNetworkActive) {
+      return appMode === AppMode.Master
+        ? "← サーバーを停止してモードを変更"
+        : "← Masterから切断してモードを変更";
+    }
+    if (obsStatus.connected) {
+      return "← OBSから切断してモードを変更";
+    }
+    return "← モード選択に戻る";
+  };
+
   const handleSplashComplete = () => {
     setShowSplash(false);
     // Show donation modal if it hasn't been shown before
@@ -218,7 +241,7 @@ function App() {
                   <li>✓ リアルタイム同期</li>
                 </ul>
                 <div className="mode-card-action">
-                  <button className="btn-mode-select">選択</button>
+                  <button className="btn-mode-select">Masterモードで開始</button>
                 </div>
               </div>
 
@@ -233,11 +256,11 @@ function App() {
                 </p>
                 <ul className="mode-card-features">
                   <li>✓ 自動変更適用</li>
-                  <li>✓ 非同期検出</li>
+                  <li>✓ 同期ズレ検出</li>
                   <li>✓ アラート通知</li>
                 </ul>
                 <div className="mode-card-action">
-                  <button className="btn-mode-select">選択</button>
+                  <button className="btn-mode-select">Slaveモードで開始</button>
                 </div>
               </div>
             </div>
@@ -325,7 +348,7 @@ function App() {
                     )}
                   </div>
                   <button onClick={handleDisconnectOBS} className="btn-danger">
-                    切断
+                    OBSから切断
                   </button>
                 </div>
               )}
@@ -356,9 +379,9 @@ function App() {
                   </h2>
                 </div>
                 {appMode === AppMode.Master ? (
-                  <MasterControl />
+                  <MasterControl networkStatus={networkStatus} />
                 ) : (
-                  <SlaveMonitor />
+                  <SlaveMonitor networkStatus={networkStatus} />
                 )}
               </section>
             )}
@@ -383,7 +406,7 @@ function App() {
                     <div className="section-header">
                       <h2>
                         <span className="section-icon">⚠️</span>
-                        アラート・ログ
+                        同期アラート
                       </h2>
                     </div>
                     <AlertPanel 
@@ -402,7 +425,7 @@ function App() {
                 onClick={handleResetMode}
                 className="btn-ghost"
               >
-                ← モードを変更
+                {getResetModeLabel()}
               </button>
             </div>
           </div>
@@ -417,7 +440,7 @@ function App() {
             className="btn-donation"
             title="開発者をサポート"
           >
-            💜 寄付する
+            💜 開発をサポート
           </button>
         </div>
         <p className="footer-copyright">© 2026 OBS Sync - イベント向けOBS同期システム</p>
