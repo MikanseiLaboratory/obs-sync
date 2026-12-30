@@ -1,15 +1,19 @@
 import { useState, useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { useNetworkStatus } from "../hooks/useNetworkStatus";
+import type { useNetworkStatus } from "../hooks/useNetworkStatus";
 import { ConnectionState } from "../types/network";
 import { parseErrorMessage } from "../utils/errorMessages";
 
-export const MasterControl = () => {
+interface MasterControlProps {
+  networkStatus: ReturnType<typeof useNetworkStatus>;
+}
+
+export const MasterControl = ({ networkStatus }: MasterControlProps) => {
   const [port, setPort] = useState(8080);
   const [isStarting, setIsStarting] = useState(false);
   const [isStopping, setIsStopping] = useState(false);
   const [localIpAddress, setLocalIpAddress] = useState<string | null>(null);
-  const { status, clients, slaveStatuses, performanceMetrics, startMasterServer, stopMasterServer } = useNetworkStatus();
+  const { status, clients, slaveStatuses, performanceMetrics, startMasterServer, stopMasterServer } = networkStatus;
 
   useEffect(() => {
     const fetchLocalIp = async () => {
@@ -49,20 +53,24 @@ export const MasterControl = () => {
   const handleResyncAll = async () => {
     try {
       await invoke("resync_all_slaves");
-      alert("全Slaveに再同期を送信しました");
+      alert(`接続中の全Slave（${clients.length}台）に現在のOBS状態を送信しました`);
     } catch (error) {
       console.error("Failed to resync all slaves:", error);
-      alert(`再同期に失敗しました: ${error}`);
+      alert(`全Slaveへの再同期送信に失敗しました: ${error}`);
     }
   };
 
   const handleResyncSpecific = async (clientId: string) => {
     try {
       await invoke("resync_specific_slave", { clientId });
-      alert(`Slave ${clientId} に再同期を送信しました`);
+      alert(
+        clients.length > 1
+          ? `接続中の全Slave（${clients.length}台）に現在のOBS状態を送信しました（個別指定に未対応のため全Slaveが対象です）`
+          : `Slave ${clientId} に現在のOBS状態を送信しました`
+      );
     } catch (error) {
       console.error("Failed to resync specific slave:", error);
-      alert(`再同期に失敗しました: ${error}`);
+      alert(`再同期の送信に失敗しました: ${error}`);
     }
   };
 
@@ -125,7 +133,9 @@ export const MasterControl = () => {
               ) : (
                 <>
                   <span>⏹️</span>
-                  サーバーを停止
+                  {(status.connectedClients || 0) > 0
+                    ? `サーバーを停止（${status.connectedClients}台のSlaveを切断）`
+                    : "サーバーを停止"}
                 </>
               )}
             </button>
@@ -137,7 +147,7 @@ export const MasterControl = () => {
         <div className="status-panel status-panel-success">
           <div className="status-panel-header">
             <span className="status-icon">✅</span>
-            <h4>サーバー起動中</h4>
+            <h4>サーバー稼働中</h4>
           </div>
           <div className="status-panel-content">
             <div className="status-item">
@@ -149,7 +159,7 @@ export const MasterControl = () => {
             <div className="status-item">
               <span className="status-label">接続URL:</span>
               <code className="status-code">
-                ws://{localIpAddress || "<your-ip>"}:{port}
+                ws://{localIpAddress || "<このPCのIPアドレス>"}:{port}
               </code>
             </div>
           </div>
@@ -173,9 +183,14 @@ export const MasterControl = () => {
               onClick={handleResyncAll}
               className="btn-secondary"
               disabled={clients.length === 0}
+              title={
+                clients.length === 0
+                  ? "接続中のSlaveがないため実行できません"
+                  : "接続中の全Slaveに現在のOBS状態を送信します"
+              }
             >
               <span>🔄</span>
-              全Slaveに再同期
+              {clients.length > 0 ? `全Slave（${clients.length}台）を再同期` : "全Slaveを再同期"}
             </button>
           </div>
           
@@ -225,7 +240,7 @@ export const MasterControl = () => {
                         <div className="client-detail-item">
                           <span className="client-detail-label">同期状態:</span>
                           <span className={`client-detail-value ${isSynced ? "synced" : "desynced"}`}>
-                            {isSynced ? "✅ 同期中" : "⚠️ ズレあり"}
+                            {isSynced ? "✅ 同期済み" : "⚠️ ズレあり"}
                           </span>
                         </div>
                       </div>
@@ -252,9 +267,14 @@ export const MasterControl = () => {
                         <button
                           onClick={() => handleResyncSpecific(client.id)}
                           className="btn-secondary btn-small"
+                          title={
+                            clients.length > 1
+                              ? "現在は個別指定に未対応のため、接続中の全Slaveに現在のOBS状態を送信します"
+                              : "現在のOBS状態を送信して再同期します"
+                          }
                         >
                           <span>🔄</span>
-                          再同期
+                          {clients.length > 1 ? "全Slaveを再同期" : "再同期"}
                         </button>
                       </div>
                     </div>

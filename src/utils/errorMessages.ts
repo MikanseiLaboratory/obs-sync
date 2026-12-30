@@ -10,6 +10,52 @@ export interface ErrorDetails {
 export function parseErrorMessage(error: string): ErrorDetails {
   const lowerError = error.toLowerCase();
 
+  // OBS未接続エラー
+  if (lowerError.includes("obs is not connected")) {
+    return {
+      title: "OBS未接続エラー",
+      message: "OBS Studioに接続されていないため操作を実行できませんでした",
+      suggestions: [
+        "先にOBS Studioへ接続してから再試行してください",
+      ],
+      severity: "error",
+    };
+  }
+
+  // Master接続タイムアウト（汎用timeoutやOBS接続エラーより先に判定）
+  if (
+    lowerError.includes("master") &&
+    (lowerError.includes("timeout") || lowerError.includes("タイムアウト"))
+  ) {
+    return {
+      title: "Master接続タイムアウト",
+      message: "Masterサーバーへの接続がタイムアウトしました",
+      suggestions: [
+        "Masterサーバーが起動しているか確認してください",
+        "MasterサーバーのIPアドレスとポート番号が正しいか確認してください",
+        "同じLAN内にあるか、ファイアウォールでポートがブロックされていないか確認してください",
+      ],
+      severity: "error",
+    };
+  }
+
+  // Master接続エラー（OBS接続エラーより先に判定）
+  if (
+    lowerError.includes("master") &&
+    (lowerError.includes("failed to connect") || lowerError.includes("connection refused"))
+  ) {
+    return {
+      title: "Master接続エラー",
+      message: "Masterサーバーに接続できませんでした",
+      suggestions: [
+        "Masterサーバーが起動しているか確認してください",
+        "MasterサーバーのIPアドレスとポート番号が正しいか確認してください",
+        "同じLAN内にあるか、ファイアウォールでポートがブロックされていないか確認してください",
+      ],
+      severity: "error",
+    };
+  }
+
   // OBS接続エラー
   if (lowerError.includes("failed to connect") || lowerError.includes("connection refused")) {
     return {
@@ -40,11 +86,11 @@ export function parseErrorMessage(error: string): ErrorDetails {
   if (lowerError.includes("timeout") || lowerError.includes("タイムアウト")) {
     return {
       title: "接続タイムアウト",
-      message: "OBS Studioへの接続がタイムアウトしました",
+      message: "接続がタイムアウトしました",
       suggestions: [
-        "OBS Studioが応答しているか確認してください",
-        "ネットワーク接続を確認してください",
-        "ホスト名またはIPアドレスが正しいか確認してください",
+        "接続先のOBS StudioまたはMasterサーバーが応答しているか確認してください",
+        "ホスト名・IPアドレスとポート番号が正しいか確認してください",
+        "ネットワーク接続とファイアウォール設定を確認してください",
       ],
       severity: "error",
     };
@@ -54,26 +100,11 @@ export function parseErrorMessage(error: string): ErrorDetails {
   if (lowerError.includes("failed to bind") || lowerError.includes("address already in use")) {
     return {
       title: "ポート使用中エラー",
-      message: "指定されたポートが既に使用されています",
+      message: "指定されたポートはすでに使用されています",
       suggestions: [
-        "別のポート番号を試してください",
+        "別のポート番号（1024〜65535）を試してください",
         "他のアプリケーションが同じポートを使用していないか確認してください",
         "前回起動したサーバーが正しく停止していない可能性があります",
-      ],
-      severity: "error",
-    };
-  }
-
-  if (lowerError.includes("connection refused") && lowerError.includes("master")) {
-    return {
-      title: "Master接続エラー",
-      message: "Masterサーバーに接続できませんでした",
-      suggestions: [
-        "MasterサーバーのIPアドレスが正しいか確認してください",
-        "Masterサーバーが起動しているか確認してください",
-        "ポート番号が正しいか確認してください",
-        "ファイアウォールでポートがブロックされていないか確認してください",
-        "同じネットワーク内にいるか確認してください",
       ],
       severity: "error",
     };
@@ -123,8 +154,8 @@ export function parseErrorMessage(error: string): ErrorDetails {
     title: "エラー",
     message: error,
     suggestions: [
-      "エラーの詳細を確認してください",
-      "OBS Studioとアプリケーションを再起動してみてください",
+      "入力した設定を確認して再試行してください",
+      "解決しない場合はOBS StudioとOBS Syncを再起動してください",
     ],
     severity: "error",
   };
